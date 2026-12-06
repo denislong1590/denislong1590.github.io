@@ -16,7 +16,7 @@
 <button id="b">Sign in</button><div id="err"></div></form></div>
 <div id="app" hidden></div>
 <script>
-const SALT="Uepf1KMmkJn1s/IY7LXCsQ==",IT=310000;const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const SALT="m2a39n7frVVNLx3/gC+2yw==",IT=310000;const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function derive(secret){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
 return crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},true,['decrypt']);}
 async function dec(key,name){const b=new Uint8Array(await (await fetch(name,{cache:'no-store'})).arrayBuffer());
