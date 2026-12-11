@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Sign in</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23111318'/><rect x='20' y='28' width='24' height='20' rx='3' fill='white'/><path d='M25 28v-6a7 7 0 0 1 14 0v6' stroke='white' stroke-width='4' fill='none'/></svg>">
+<style>body{margin:0;font:16px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f5f7;color:#16181d}
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+#gate form{background:#fff;border:1px solid #e3e6ec;border-radius:14px;padding:30px;width:100%;max-width:360px;box-shadow:0 10px 30px rgba(0,0,0,.07)}
+#gate h1{font-size:21px;margin:0 0 4px}#gate p{margin:0 0 18px;color:#5b6270;font-size:14px}
+#gate label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+#gate input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #c9ced8;border-radius:8px}
+#gate button{margin-top:18px;width:100%;padding:12px;font-size:16px;font-weight:600;border:0;border-radius:8px;background:#111318;color:#fff;cursor:pointer}
+#gate button:disabled{opacity:.6}#err{color:#b42318;font-size:14px;min-height:20px;margin-top:10px}
+#out{position:fixed;top:10px;right:10px;z-index:9;background:#fff;border:1px solid #c9ced8;border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer}</style></head><body>
+<div id="gate"><form id="f" autocomplete="on"><h1>Sign in</h1><p>Private case file.</p>
+<label for="u">Username</label><input id="u" name="username" autocomplete="username" required>
+<label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required>
+<button id="b">Sign in</button><div id="err"></div></form></div>
+<div id="app" hidden></div>
+<script>
+const SALT="LYjSwiwO2gIunWN47Biaxg==",IT=310000;const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(secret){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},true,['decrypt']);}
+async function dec(key,name){const b=new Uint8Array(await (await fetch(name,{cache:'no-store'})).arrayBuffer());
+return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));}
+async function start(key){const html=new TextDecoder().decode(await dec(key,'p.bin'));
+const a=document.getElementById('app');a.innerHTML=html;a.hidden=false;document.getElementById('gate').remove();document.title='Case file';
+a.addEventListener('click',e=>{const b=e.target.closest('.copy[data-copy]');if(!b)return;navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=t,1200)})});
+const o=document.createElement('button');o.id='out';o.textContent='Sign out';o.onclick=()=>{sessionStorage.removeItem('ck');location.reload()};document.body.appendChild(o);
+document.querySelectorAll('[data-zip]').forEach(l=>l.addEventListener('click',async e=>{e.preventDefault();const t=l.textContent;l.textContent='Preparing…';
+const z=await dec(key,'z.bin');const url=URL.createObjectURL(new Blob([z],{type:'application/zip'}));const d=document.createElement('a');
+d.href=url;d.download='case-evidence-20261211.zip';document.body.appendChild(d);d.click();d.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);l.textContent=t;}));}
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('b'),er=document.getElementById('err');
+b.disabled=true;er.textContent='';try{const key=await derive(document.getElementById('u').value.trim()+':'+document.getElementById('pw').value);
+await start(key);sessionStorage.setItem('ck',JSON.stringify(await crypto.subtle.exportKey('jwk',key)));}
+catch(x){er.textContent='Wrong username or password';b.disabled=false;}});
+(async()=>{const s=sessionStorage.getItem('ck');if(!s)return;try{const key=await crypto.subtle.importKey('jwk',JSON.parse(s),{name:'AES-GCM'},false,['decrypt']);await start(key);}catch(x){sessionStorage.removeItem('ck');}})();
+</script></body></html>
