@@ -16,7 +16,7 @@
 <button id="b">Sign in</button><div id="err"></div></form></div>
 <div id="app" hidden></div>
 <script>
-const SALT="+9SChgY/b3tSSAG1ud2PLQ==",IT=310000;const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const SALT="DjU695UbvxF/sdHGYisOBA==",IT=310000;const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function derive(secret){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
 return crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},true,['decrypt']);}
 async function dec(key,name){const b=new Uint8Array(await (await fetch(name,{cache:'no-store'})).arrayBuffer());
@@ -26,7 +26,7 @@ const a=document.getElementById('app');a.innerHTML=html;a.hidden=false;document.
 const o=document.createElement('button');o.id='out';o.textContent='Sign out';o.onclick=()=>{sessionStorage.removeItem('ck');location.reload()};document.body.appendChild(o);
 document.querySelectorAll('[data-zip]').forEach(l=>l.addEventListener('click',async e=>{e.preventDefault();const t=l.textContent;l.textContent='Preparing…';
 const z=await dec(key,'z.bin');const url=URL.createObjectURL(new Blob([z],{type:'application/zip'}));const d=document.createElement('a');
-d.href=url;d.download='agency-scam-ads-evidence-20261211.zip';document.body.appendChild(d);d.click();d.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);l.textContent=t;}));}
+d.href=url;d.download='case4-evidence-20261211.zip';document.body.appendChild(d);d.click();d.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);l.textContent=t;}));}
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('b'),er=document.getElementById('err');
 b.disabled=true;er.textContent='';try{const key=await derive(document.getElementById('u').value.trim()+':'+document.getElementById('pw').value);
 await start(key);sessionStorage.setItem('ck',JSON.stringify(await crypto.subtle.exportKey('jwk',key)));}
