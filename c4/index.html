@@ -16,17 +16,20 @@
 <button id="b">Sign in</button><div id="err"></div></form></div>
 <div id="app" hidden></div>
 <script>
-const SALT="nb6VQmdiwO70qLQGR1AvoA==",IT=310000;const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const SALT="Zp2b5FFVwpbqYImrDgF9xw==",IT=310000;const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function derive(secret){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
 return crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(SALT),iterations:IT,hash:'SHA-256'},k,{name:'AES-GCM',length:256},true,['decrypt']);}
 async function dec(key,name){const b=new Uint8Array(await (await fetch(name,{cache:'no-store'})).arrayBuffer());
 return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));}
 async function start(key){const html=new TextDecoder().decode(await dec(key,'p.bin'));
-const a=document.getElementById('app');a.innerHTML=html;a.hidden=false;document.getElementById('gate').remove();document.title='Case file';
+const a=document.getElementById('app');a.innerHTML=html;a.hidden=false;const mp=JSON.parse(document.getElementById('imgmap').textContent);document.querySelectorAll('img[data-i]').forEach(i=>i.src=mp[i.dataset.i]);
+document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){e.preventDefault();navigator.clipboard.writeText(c.dataset.copy).then(()=>{c.textContent='Copied';c.classList.add('done');setTimeout(()=>{c.textContent='Copy';c.classList.remove('done')},1400)});return;}
+const z=e.target.closest('img.zm');if(z){z.classList.toggle('big');}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('img.zm.big').forEach(i=>i.classList.remove('big'));});document.getElementById('gate').remove();document.title='Case file';
 const o=document.createElement('button');o.id='out';o.textContent='Sign out';o.onclick=()=>{sessionStorage.removeItem('ck');location.reload()};document.body.appendChild(o);
 document.querySelectorAll('[data-zip]').forEach(l=>l.addEventListener('click',async e=>{e.preventDefault();const t=l.textContent;l.textContent='Preparing…';
-const z=await dec(key,'z.bin');const url=URL.createObjectURL(new Blob([z],{type:'application/zip'}));const d=document.createElement('a');
-d.href=url;d.download='case4-evidence-20261211.zip';document.body.appendChild(d);d.click();d.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);l.textContent=t;}));}
+const z=await dec(key,l.dataset.zip);const url=URL.createObjectURL(new Blob([z],{type:'application/zip'}));const d=document.createElement('a');
+d.href=url;d.download=l.dataset.name;document.body.appendChild(d);d.click();d.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);l.textContent=t;}));}
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('b'),er=document.getElementById('err');
 b.disabled=true;er.textContent='';try{const key=await derive(document.getElementById('u').value.trim()+':'+document.getElementById('pw').value);
 await start(key);sessionStorage.setItem('ck',JSON.stringify(await crypto.subtle.exportKey('jwk',key)));}
