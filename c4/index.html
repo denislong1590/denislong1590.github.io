@@ -26,13 +26,19 @@ const a=document.getElementById('app');a.innerHTML=html;a.hidden=false;const mp=
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){e.preventDefault();navigator.clipboard.writeText(c.dataset.copy).then(()=>{c.textContent='Copied';c.classList.add('done');setTimeout(()=>{c.textContent='Copy';c.classList.remove('done')},1400)});return;}
 const z=e.target.closest('img.zm');if(z){z.classList.toggle('big');}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('img.zm.big').forEach(i=>i.classList.remove('big'));});document.getElementById('gate').remove();document.title='Case file';
-const o=document.createElement('button');o.id='out';o.textContent='Sign out';o.onclick=()=>{sessionStorage.removeItem('ck');location.reload()};document.body.appendChild(o);
+const o=document.createElement('button');o.id='out';o.textContent='Sign out';o.onclick=()=>{localStorage.removeItem('ck');sessionStorage.removeItem('ck');location.reload()};document.body.appendChild(o);
 document.querySelectorAll('[data-zip]').forEach(l=>l.addEventListener('click',async e=>{e.preventDefault();const t=l.textContent;l.textContent='Preparing…';
 const z=await dec(key,l.dataset.zip);const url=URL.createObjectURL(new Blob([z],{type:'application/zip'}));const d=document.createElement('a');
 d.href=url;d.download=l.dataset.name;document.body.appendChild(d);d.click();d.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);l.textContent=t;}));}
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const b=document.getElementById('b'),er=document.getElementById('err');
 b.disabled=true;er.textContent='';try{const key=await derive(document.getElementById('u').value.trim()+':'+document.getElementById('pw').value);
-await start(key);sessionStorage.setItem('ck',JSON.stringify(await crypto.subtle.exportKey('jwk',key)));}
+await start(key);localStorage.setItem('ck',JSON.stringify({k:await crypto.subtle.exportKey('jwk',key),t:Date.now()}));}
 catch(x){er.textContent='Wrong username or password';b.disabled=false;}});
-(async()=>{const s=sessionStorage.getItem('ck');if(!s)return;try{const key=await crypto.subtle.importKey('jwk',JSON.parse(s),{name:'AES-GCM'},false,['decrypt']);await start(key);}catch(x){sessionStorage.removeItem('ck');}})();
+(async()=>{let s=localStorage.getItem('ck')||sessionStorage.getItem('ck');if(!s)return;let j=JSON.parse(s);if(!j.k)j={k:j,t:Date.now()};
+if(Date.now()-j.t>30*864e5){localStorage.removeItem('ck');return;}
+const f=document.getElementById('f'),box=f.closest('.card')||f.parentElement;box.style.visibility='hidden';
+const w=document.createElement('div');w.id='opening';w.textContent='Opening the case file…';w.style.cssText='position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 18px system-ui;color:#333';document.body.appendChild(w);
+for(let i=0;i<3;i++){try{const key=await crypto.subtle.importKey('jwk',j.k,{name:'AES-GCM'},false,['decrypt']);await start(key);localStorage.setItem('ck',JSON.stringify(j));w.remove();return;}
+catch(x){if(x&&x.name==='OperationError'){localStorage.removeItem('ck');sessionStorage.removeItem('ck');break;}await new Promise(r=>setTimeout(r,1500));}}
+w.remove();box.style.visibility='';})();
 </script></body></html>
