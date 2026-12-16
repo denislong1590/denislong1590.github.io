@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ezP13y4xojgHAXPCdCSpeJ1fmtF5DUuvQnUx7GUgRI='; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PW6nCQjhuRyWuK9MnhM7ArQ316s7bTWR8+SPouoEPrY='; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <title>Sign in</title><style>body{margin:0;font:16px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f5f7;color:#16181d}
 #gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 #gate form{background:#fff;border:1px solid #e3e6ec;border-radius:14px;padding:30px;width:100%;max-width:360px;box-shadow:0 10px 30px rgba(0,0,0,.07)}
@@ -23,7 +23,8 @@ async function start(key){const html=new TextDecoder().decode(await dec(key,'p.b
 const a=document.getElementById('app');a.innerHTML=html;a.hidden=false;const mp=JSON.parse(document.getElementById('imgmap').textContent);
 document.querySelectorAll('img[data-i],video[data-i]').forEach(i=>i.src=mp[i.dataset.i]);
 document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){e.preventDefault();navigator.clipboard.writeText(c.dataset.copy).then(()=>{c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1500)});}
-const z=e.target.closest('img.zm');if(z){z.classList.toggle('big');}});
+const z=e.target.closest('img.zm');if(z){z.classList.toggle('big');}
+const zz=e.target.closest('[data-zip]');if(zz){e.preventDefault();if(zz.dataset.busy)return;zz.dataset.busy=1;const t0=zz.textContent;zz.textContent='Decrypting… (45 MB)';Promise.all(zz.dataset.zip.split(',').map(n=>fetch(n,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('net');return r.arrayBuffer()}))).then(parts=>{const L=parts.reduce((a,x)=>a+x.byteLength,0),u8a=new Uint8Array(L);let o=0;for(const x of parts){u8a.set(new Uint8Array(x),o);o+=x.byteLength;}return crypto.subtle.decrypt({name:'AES-GCM',iv:u8a.slice(0,12)},key,u8a.slice(12));}).then(b=>{const u=URL.createObjectURL(new Blob([b],{type:'application/zip'}));const a=document.createElement('a');a.href=u;a.download=zz.dataset.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);zz.textContent=t0;delete zz.dataset.busy;}).catch(()=>{zz.textContent='Download failed — try again';delete zz.dataset.busy;});}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('img.zm.big').forEach(i=>i.classList.remove('big'));});
 const g=document.getElementById('gate');if(g)g.remove();document.title='Case file';
 const o=document.createElement('button');o.id='out';o.textContent='Sign out';o.onclick=()=>{sessionStorage.removeItem(SK);location.reload()};document.body.appendChild(o);}
